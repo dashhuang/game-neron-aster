@@ -38,6 +38,11 @@ export class Entity {
   }
   
   destroy(): void {
+    // 兜底：销毁实体时把显示对象也拿掉（以前有几条路径只销毁实体，精灵会残留在舞台上）
+    const render = this.components.get('Render') as any;
+    if (render && render.sprite && render.sprite.parent) {
+      render.sprite.parent.removeChild(render.sprite);
+    }
     this.active = false;
     this.components.clear();
   }
@@ -150,12 +155,10 @@ export class World {
   
   pause(): void {
     this.paused = true;
-    console.log('⏸️  游戏已暂停');
   }
   
   resume(): void {
     this.paused = false;
-    console.log('▶️  游戏已恢复');
   }
 }
 

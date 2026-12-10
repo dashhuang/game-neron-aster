@@ -2,6 +2,220 @@
   "version": "1.0.0",
   "levels": [
     {
+      "id": "endless",
+      "name": "无尽航线",
+      "type": "endless",
+      "difficulty": 3,
+      "spawnMode": "endless_waves",
+      "description": "信息流版主模式：一波比一波多、一波比一波快，每 5 波一个首领",
+      "endless": {
+        "waveDuration": 16,
+        "groupInterval": {
+          "start": 1.7,
+          "perWave": -0.1,
+          "min": 0.65
+        },
+        "groupCount": {
+          "start": 4,
+          "perWave": 0.45,
+          "max": 9
+        },
+        "maxAlive": {
+          "start": 14,
+          "perWave": 2,
+          "max": 34
+        },
+        "speedBase": 1.25,
+        "scaling": {
+          "hp": 0.14,
+          "speed": 0.025,
+          "fireRate": 0.06,
+          "bulletSpeed": 0.025,
+          "damage": 0.05
+        },
+        "scalingCap": {
+          "speed": 1.4,
+          "fireRate": 1.9,
+          "bulletSpeed": 1.35,
+          "damage": 1.8
+        },
+        "opening": [
+          {
+            "time": 0.2,
+            "enemies": [
+              "arrow_fast"
+            ],
+            "count": 4,
+            "formation": "v_shape"
+          },
+          {
+            "time": 1.4,
+            "enemies": [
+              "arrow_fast"
+            ],
+            "count": 4,
+            "formation": "line"
+          },
+          {
+            "time": 2.6,
+            "enemies": [
+              "hex_basic"
+            ],
+            "count": 3,
+            "formation": "line",
+            "enemyMultipliers": {
+              "hp": 0.6
+            }
+          },
+          {
+            "time": 3.8,
+            "enemies": [
+              "arrow_fast"
+            ],
+            "count": 5,
+            "formation": "wave"
+          },
+          {
+            "time": 5.2,
+            "enemies": [
+              "hex_basic"
+            ],
+            "count": 4,
+            "formation": "v_shape",
+            "enemyMultipliers": {
+              "hp": 0.7
+            }
+          },
+          {
+            "time": 6.5,
+            "enemies": [
+              "triangle_sniper"
+            ],
+            "count": 2,
+            "formation": "line",
+            "initialFireDelay": 1.2
+          },
+          {
+            "time": 8.0,
+            "enemies": [
+              "arrow_fast"
+            ],
+            "count": 6,
+            "formation": "line"
+          },
+          {
+            "time": 9.5,
+            "enemies": [
+              "hex_basic"
+            ],
+            "count": 5,
+            "formation": "random",
+            "enemyMultipliers": {
+              "hp": 0.8
+            }
+          },
+          {
+            "time": 11.0,
+            "enemies": [
+              "triangle_sniper"
+            ],
+            "count": 3,
+            "formation": "v_shape"
+          },
+          {
+            "time": 12.5,
+            "enemies": [
+              "arrow_fast"
+            ],
+            "count": 6,
+            "formation": "wave"
+          },
+          {
+            "time": 14.0,
+            "enemies": [
+              "hex_basic"
+            ],
+            "count": 5,
+            "formation": "line"
+          }
+        ],
+        "pool": [
+          {
+            "id": "arrow_fast",
+            "weight": 4,
+            "minWave": 1,
+            "formations": [
+              "line",
+              "v_shape",
+              "wave"
+            ]
+          },
+          {
+            "id": "hex_basic",
+            "weight": 3,
+            "minWave": 1,
+            "formations": [
+              "line",
+              "random",
+              "wave"
+            ]
+          },
+          {
+            "id": "triangle_sniper",
+            "weight": 2,
+            "minWave": 2,
+            "formations": [
+              "line",
+              "v_shape"
+            ],
+            "countScale": 0.6
+          },
+          {
+            "id": "hex_shooter",
+            "weight": 2.5,
+            "minWave": 3,
+            "formations": [
+              "line",
+              "random"
+            ],
+            "countScale": 0.7
+          },
+          {
+            "id": "triangle_loop",
+            "weight": 2,
+            "minWave": 3,
+            "formations": [
+              "loop"
+            ]
+          },
+          {
+            "id": "triangle_loop_shooter",
+            "weight": 1,
+            "minWave": 6,
+            "formations": [
+              "loop"
+            ]
+          },
+          {
+            "id": "diamond_tracker",
+            "weight": 1,
+            "minWave": 7,
+            "formations": [
+              "random"
+            ],
+            "maxCount": 2
+          }
+        ],
+        "bossEvery": 5,
+        "bossId": "hex_warden",
+        "bossHpGrowth": 0.7
+      },
+      "objective": {
+        "type": "survive",
+        "description": "活得越久分越高"
+      }
+    },
+    {
       "id": "linear_01",
       "name": "线性关卡1",
       "type": "timed",
@@ -10,64 +224,441 @@
       "spawnMode": "wave_script",
       "description": "脚本化波次：3波连发→休息→4波连发，有节奏的战斗",
       "waves": [
-        { "time": 0, "enemies": ["hex_basic"], "count": 3, "formation": "line" },
-        { "time": 2, "enemies": ["hex_basic"], "count": 3, "formation": "line" },
-        { "time": 4, "enemies": ["arrow_fast"], "count": 5, "formation": "v_shape" },
-        
-        { "time": 6, "enemies": ["hex_basic"], "count": 4, "formation": "random" },
-        { "time": 8, "enemies": ["triangle_sniper"], "count": 3, "formation": "line", "initialFireDelay": 1.0 },
-        { "time": 10, "enemies": ["arrow_fast"], "count": 4, "formation": "wave" },
-        
-        { "time": 18, "enemies": ["hex_basic"], "count": 5, "formation": "v_shape" },
-        { "time": 20, "enemies": ["arrow_fast"], "count": 6, "formation": "random" },
-        { "time": 22, "enemies": ["triangle_sniper"], "count": 4, "formation": "circle", "weaponMultipliers": { "fireRate": 1.1 } },
-        
-        { "time": 30, "enemies": ["arrow_fast"], "count": 5, "formation": "line" },
-        { "time": 32, "enemies": ["hex_basic"], "count": 6, "formation": "wave" },
-        { "time": 34, "enemies": ["triangle_sniper"], "count": 3, "formation": "v_shape", "weaponMultipliers": { "fireRate": 1.1 } },
-        
-        { "time": 42, "enemies": ["hex_basic"], "count": 7, "formation": "circle" },
-        { "time": 44, "enemies": ["triangle_sniper"], "count": 4, "formation": "random", "weaponMultipliers": { "fireRate": 1.2 } },
-        { "time": 46, "enemies": ["arrow_fast"], "count": 5, "formation": "line" },
-        
-        { "time": 54, "enemies": ["arrow_fast"], "count": 6, "formation": "wave" },
-        { "time": 56, "enemies": ["hex_basic"], "count": 8, "formation": "v_shape" },
-        { "time": 58, "enemies": ["triangle_sniper"], "count": 5, "formation": "random", "weaponMultipliers": { "fireRate": 1.2, "damage": 1.1 } },
-        
-        { "time": 66, "enemies": ["hex_basic"], "count": 6, "formation": "line" },
-        { "time": 68, "enemies": ["triangle_sniper"], "count": 4, "formation": "v_shape", "weaponMultipliers": { "fireRate": 1.3 } },
-        { "time": 70, "enemies": ["arrow_fast"], "count": 7, "formation": "wave" },
-        { "time": 72, "enemies": ["triangle_sniper"], "count": 5, "formation": "circle", "weaponMultipliers": { "fireRate": 1.3, "damage": 1.2 } },
-        
-        { "time": 82, "enemies": ["hex_basic"], "count": 7, "formation": "random" },
-        { "time": 84, "enemies": ["arrow_fast"], "count": 8, "formation": "line" },
-        { "time": 86, "enemies": ["triangle_sniper"], "count": 7, "formation": "v_shape", "weaponMultipliers": { "fireRate": 1.4 } },
-        { "time": 88, "enemies": ["triangle_sniper"], "count": 8, "formation": "wave", "weaponMultipliers": { "fireRate": 1.4, "damage": 1.2 } },
-        
-        { "time": 98, "enemies": ["arrow_fast"], "count": 11, "formation": "circle" },
-        { "time": 100, "enemies": ["triangle_sniper"], "count": 8, "formation": "random", "weaponMultipliers": { "fireRate": 1.5 } },
-        { "time": 102, "enemies": ["hex_basic"], "count": 10, "formation": "line" },
-        { "time": 104, "enemies": ["triangle_sniper"], "count": 9, "formation": "v_shape", "weaponMultipliers": { "fireRate": 1.5, "damage": 1.3 } },
-        
-        { "time": 114, "enemies": ["hex_basic"], "count": 11, "formation": "wave" },
-        { "time": 116, "enemies": ["triangle_sniper"], "count": 9, "formation": "circle", "weaponMultipliers": { "fireRate": 1.6, "damage": 1.3 } },
-        { "time": 118, "enemies": ["arrow_fast"], "count": 12, "formation": "random" },
-        { "time": 120, "enemies": ["triangle_sniper"], "count": 10, "formation": "line", "weaponMultipliers": { "fireRate": 1.6, "damage": 1.4 } },
-        
-        { "time": 130, "enemies": ["arrow_fast"], "count": 12, "formation": "v_shape" },
-        { "time": 132, "enemies": ["triangle_sniper"], "count": 10, "formation": "wave", "weaponMultipliers": { "fireRate": 1.7, "damage": 1.4 } },
-        { "time": 134, "enemies": ["hex_basic"], "count": 12, "formation": "circle" },
-        { "time": 136, "enemies": ["triangle_sniper"], "count": 11, "formation": "random", "weaponMultipliers": { "fireRate": 1.7, "damage": 1.5 } },
-        
-        { "time": 146, "enemies": ["hex_basic"], "count": 12, "formation": "line" },
-        { "time": 148, "enemies": ["triangle_sniper"], "count": 11, "formation": "v_shape", "weaponMultipliers": { "fireRate": 1.8, "damage": 1.6 } },
-        { "time": 150, "enemies": ["arrow_fast"], "count": 14, "formation": "wave" },
-        { "time": 152, "enemies": ["triangle_sniper"], "count": 12, "formation": "circle", "weaponMultipliers": { "fireRate": 1.8, "damage": 1.7 } },
-        
-        { "time": 162, "enemies": ["arrow_fast"], "count": 14, "formation": "random" },
-        { "time": 164, "enemies": ["triangle_sniper"], "count": 12, "formation": "line", "weaponMultipliers": { "fireRate": 2.0, "damage": 1.8 } },
-        { "time": 166, "enemies": ["hex_basic"], "count": 14, "formation": "v_shape" },
-        { "time": 168, "enemies": ["triangle_sniper"], "count": 12, "formation": "wave", "weaponMultipliers": { "fireRate": 2.0, "damage": 2.0 } }
+        {
+          "time": 0,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 3,
+          "formation": "line"
+        },
+        {
+          "time": 2,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 3,
+          "formation": "line"
+        },
+        {
+          "time": 4,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 5,
+          "formation": "v_shape"
+        },
+        {
+          "time": 6,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 4,
+          "formation": "random"
+        },
+        {
+          "time": 8,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 3,
+          "formation": "line",
+          "initialFireDelay": 1.0
+        },
+        {
+          "time": 10,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 4,
+          "formation": "wave"
+        },
+        {
+          "time": 18,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 5,
+          "formation": "v_shape"
+        },
+        {
+          "time": 20,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 6,
+          "formation": "random"
+        },
+        {
+          "time": 22,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 4,
+          "formation": "circle",
+          "weaponMultipliers": {
+            "fireRate": 1.1
+          }
+        },
+        {
+          "time": 30,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 5,
+          "formation": "line"
+        },
+        {
+          "time": 32,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 6,
+          "formation": "wave"
+        },
+        {
+          "time": 34,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 3,
+          "formation": "v_shape",
+          "weaponMultipliers": {
+            "fireRate": 1.1
+          }
+        },
+        {
+          "time": 42,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 7,
+          "formation": "circle"
+        },
+        {
+          "time": 44,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 4,
+          "formation": "random",
+          "weaponMultipliers": {
+            "fireRate": 1.2
+          }
+        },
+        {
+          "time": 46,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 5,
+          "formation": "line"
+        },
+        {
+          "time": 54,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 6,
+          "formation": "wave"
+        },
+        {
+          "time": 56,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 8,
+          "formation": "v_shape"
+        },
+        {
+          "time": 58,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 5,
+          "formation": "random",
+          "weaponMultipliers": {
+            "fireRate": 1.2,
+            "damage": 1.1
+          }
+        },
+        {
+          "time": 66,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 6,
+          "formation": "line"
+        },
+        {
+          "time": 68,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 4,
+          "formation": "v_shape",
+          "weaponMultipliers": {
+            "fireRate": 1.3
+          }
+        },
+        {
+          "time": 70,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 7,
+          "formation": "wave"
+        },
+        {
+          "time": 72,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 5,
+          "formation": "circle",
+          "weaponMultipliers": {
+            "fireRate": 1.3,
+            "damage": 1.2
+          }
+        },
+        {
+          "time": 82,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 7,
+          "formation": "random"
+        },
+        {
+          "time": 84,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 8,
+          "formation": "line"
+        },
+        {
+          "time": 86,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 7,
+          "formation": "v_shape",
+          "weaponMultipliers": {
+            "fireRate": 1.4
+          }
+        },
+        {
+          "time": 88,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 8,
+          "formation": "wave",
+          "weaponMultipliers": {
+            "fireRate": 1.4,
+            "damage": 1.2
+          }
+        },
+        {
+          "time": 98,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 11,
+          "formation": "circle"
+        },
+        {
+          "time": 100,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 8,
+          "formation": "random",
+          "weaponMultipliers": {
+            "fireRate": 1.5
+          }
+        },
+        {
+          "time": 102,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 10,
+          "formation": "line"
+        },
+        {
+          "time": 104,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 9,
+          "formation": "v_shape",
+          "weaponMultipliers": {
+            "fireRate": 1.5,
+            "damage": 1.3
+          }
+        },
+        {
+          "time": 114,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 11,
+          "formation": "wave"
+        },
+        {
+          "time": 116,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 9,
+          "formation": "circle",
+          "weaponMultipliers": {
+            "fireRate": 1.6,
+            "damage": 1.3
+          }
+        },
+        {
+          "time": 118,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 12,
+          "formation": "random"
+        },
+        {
+          "time": 120,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 10,
+          "formation": "line",
+          "weaponMultipliers": {
+            "fireRate": 1.6,
+            "damage": 1.4
+          }
+        },
+        {
+          "time": 130,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 12,
+          "formation": "v_shape"
+        },
+        {
+          "time": 132,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 10,
+          "formation": "wave",
+          "weaponMultipliers": {
+            "fireRate": 1.7,
+            "damage": 1.4
+          }
+        },
+        {
+          "time": 134,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 12,
+          "formation": "circle"
+        },
+        {
+          "time": 136,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 11,
+          "formation": "random",
+          "weaponMultipliers": {
+            "fireRate": 1.7,
+            "damage": 1.5
+          }
+        },
+        {
+          "time": 146,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 12,
+          "formation": "line"
+        },
+        {
+          "time": 148,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 11,
+          "formation": "v_shape",
+          "weaponMultipliers": {
+            "fireRate": 1.8,
+            "damage": 1.6
+          }
+        },
+        {
+          "time": 150,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 14,
+          "formation": "wave"
+        },
+        {
+          "time": 152,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 12,
+          "formation": "circle",
+          "weaponMultipliers": {
+            "fireRate": 1.8,
+            "damage": 1.7
+          }
+        },
+        {
+          "time": 162,
+          "enemies": [
+            "arrow_fast"
+          ],
+          "count": 14,
+          "formation": "random"
+        },
+        {
+          "time": 164,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 12,
+          "formation": "line",
+          "weaponMultipliers": {
+            "fireRate": 2.0,
+            "damage": 1.8
+          }
+        },
+        {
+          "time": 166,
+          "enemies": [
+            "hex_basic"
+          ],
+          "count": 14,
+          "formation": "v_shape"
+        },
+        {
+          "time": 168,
+          "enemies": [
+            "triangle_sniper"
+          ],
+          "count": 12,
+          "formation": "wave",
+          "weaponMultipliers": {
+            "fireRate": 2.0,
+            "damage": 2.0
+          }
+        }
       ],
       "objective": {
         "type": "survive",
@@ -84,10 +675,22 @@
       "description": "算法生成：权重随机抽取敌人，难度递增",
       "difficultyScale": 1.03,
       "enemyPool": [
-        { "id": "hex_basic", "weight": 3 },
-        { "id": "hex_shooter", "weight": 4 },
-        { "id": "arrow_fast", "weight": 3 },
-        { "id": "triangle_sniper", "weight": 2 }
+        {
+          "id": "hex_basic",
+          "weight": 3
+        },
+        {
+          "id": "hex_shooter",
+          "weight": 4
+        },
+        {
+          "id": "arrow_fast",
+          "weight": 3
+        },
+        {
+          "id": "triangle_sniper",
+          "weight": 2
+        }
       ],
       "objective": {
         "type": "survive",
@@ -117,7 +720,11 @@
           ],
           "count": 8,
           "formation": "column",
-          "formation_params": { "x": 220, "spacing": 60, "y": -40 }
+          "formation_params": {
+            "x": 220,
+            "spacing": 60,
+            "y": -40
+          }
         },
         {
           "time": 12,
@@ -126,10 +733,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -141,10 +757,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -156,10 +781,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -171,10 +805,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -186,10 +829,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -201,10 +853,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -216,10 +877,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -231,10 +901,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 540, "y": -40 },
-                  "circleCenter": { "x": 520, "y": 320 },
+                  "entryPoint": {
+                    "x": 540,
+                    "y": -40
+                  },
+                  "circleCenter": {
+                    "x": 520,
+                    "y": 320
+                  },
                   "radius": 150,
-                  "exitPoint": { "x": 120, "y": 1500 },
+                  "exitPoint": {
+                    "x": 120,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.45,
@@ -245,7 +924,11 @@
           ],
           "count": 8,
           "formation": "column",
-          "formation_params": { "x": 500, "spacing": 60, "y": -40 }
+          "formation_params": {
+            "x": 500,
+            "spacing": 60,
+            "y": -40
+          }
         },
         {
           "time": 24,
@@ -254,10 +937,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -270,10 +962,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -286,10 +987,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -302,10 +1012,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -318,10 +1037,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -334,10 +1062,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -350,10 +1087,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -366,10 +1112,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 220, "y": 1720 },
-                  "circleCenter": { "x": 360, "y": 360 },
+                  "entryPoint": {
+                    "x": 220,
+                    "y": 1720
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 360
+                  },
                   "radius": 160,
-                  "exitPoint": { "x": 520, "y": -200 },
+                  "exitPoint": {
+                    "x": 520,
+                    "y": -200
+                  },
                   "minArcDeg": 300,
                   "clockwise": true,
                   "entryApproachScale": 0.75,
@@ -381,7 +1136,11 @@
           ],
           "count": 8,
           "formation": "column",
-          "formation_params": { "x": 220, "spacing": 60, "y": 1720 }
+          "formation_params": {
+            "x": 220,
+            "spacing": 60,
+            "y": 1720
+          }
         },
         {
           "time": 36,
@@ -390,10 +1149,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -405,10 +1173,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -420,10 +1197,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -435,10 +1221,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -450,10 +1245,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -465,10 +1269,19 @@
               "id": "triangle_loop_shooter",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -480,10 +1293,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -495,10 +1317,19 @@
               "id": "triangle_loop",
               "aiParams": {
                 "auto": {
-                  "entryPoint": { "x": 360, "y": -80 },
-                  "circleCenter": { "x": 360, "y": 320 },
+                  "entryPoint": {
+                    "x": 360,
+                    "y": -80
+                  },
+                  "circleCenter": {
+                    "x": 360,
+                    "y": 320
+                  },
                   "radius": 170,
-                  "exitPoint": { "x": 200, "y": 1500 },
+                  "exitPoint": {
+                    "x": 200,
+                    "y": 1500
+                  },
                   "minArcDeg": 360,
                   "clockwise": false,
                   "exitStartScale": 0.5,
@@ -509,7 +1340,11 @@
           ],
           "count": 8,
           "formation": "column",
-          "formation_params": { "x": 360, "spacing": 60, "y": -40 }
+          "formation_params": {
+            "x": 360,
+            "spacing": 60,
+            "y": -40
+          }
         }
       ],
       "objective": {

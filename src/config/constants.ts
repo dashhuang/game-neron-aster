@@ -3,9 +3,39 @@
  * 包含颜色方案、数值常量、性能配置等
  */
 
-// 设计分辨率
-export const GAME_WIDTH = 720;
-export const GAME_HEIGHT = 1280;
+// 世界尺寸（逻辑像素）。不再固定 720×1280 再按比例缩小居中（会留黑边），
+// 而是按视口宽高比动态决定：较窄的一边对齐到设计尺寸，另一边多出来的给视野。
+// 用 let + 导出函数修改，ES 模块的 live binding 保证各处读到的是最新值。
+export let GAME_WIDTH = 720;
+export let GAME_HEIGHT = 1280;
+// 视口适配的基准：至少能看到 600 宽、1060 高的世界
+export const DESIGN_MIN_WIDTH = 600;
+export const DESIGN_MIN_HEIGHT = 1060;
+
+/** 视图状态：CSS 像素 → 世界坐标的缩放，以及外壳安全区（世界单位） */
+export const VIEW = {
+  scale: 1,
+  cssWidth: 720,
+  cssHeight: 1280,
+  safeTop: 0,
+  safeBottom: 0,
+  safeRight: 0,
+};
+
+export function setWorldSize(width: number, height: number): void {
+  GAME_WIDTH = width;
+  GAME_HEIGHT = height;
+}
+
+/** 玩法区（世界坐标）：飞机能去的地方 = 去掉外壳顶栏、底栏、右侧栏 */
+export function playRect(): { left: number; top: number; right: number; bottom: number } {
+  return {
+    left: 0,
+    top: VIEW.safeTop,
+    right: GAME_WIDTH - VIEW.safeRight,
+    bottom: GAME_HEIGHT - VIEW.safeBottom,
+  };
+}
 
 // 全局尺寸缩放系数（1.3 = 放大30%）
 export const SCALE_FACTOR = 1.3;
@@ -75,8 +105,8 @@ export const RENDER_CONFIG = {
   GLOW_ALPHA: 0.8,         // 辉光透明度
   
   // 性能限制
-  MAX_ENEMIES: 200,
-  MAX_PROJECTILES: 50,
+  MAX_ENEMIES: 120,
+  MAX_PROJECTILES: 260,   // 原来 50：升级射速 + 僚机后玩家子弹会被提前删掉
   MAX_PARTICLES: 60,
 };
 
@@ -124,7 +154,7 @@ export const GAME_CONFIG = {
   // 经验与升级（应用缩放系数）
   XP_MAGNET_RANGE: 120 * SCALE_FACTOR,    // 磁吸半径
   XP_SIZE: 5 * SCALE_FACTOR,              // 豆子大小
-  XP_MOVE_SPEED: 200,      // 磁吸速度（不放大）
+  XP_MOVE_SPEED: 520,      // 磁吸速度（不放大）；原 200 比飞机还慢，吸不过来
   LEVEL_UP_XP_BASE: 10,
   LEVEL_UP_XP_SCALE: 1.5,
   

@@ -25,11 +25,11 @@ interface CompanionConfig {
 }
 
 export class UpgradeSystem extends System {
-  private upgradePanel: UpgradePanel;
+  private upgradePanel?: UpgradePanel;
   private isUpgrading: boolean = false;
   private stage: Container;
   
-  constructor(stage: Container, upgradePanel: UpgradePanel) {
+  constructor(stage: Container, upgradePanel?: UpgradePanel) {
     super();
     this.updateWhenPaused = true; // 暂停时也要处理升级选择
     this.upgradePanel = upgradePanel;
@@ -186,10 +186,16 @@ export class UpgradeSystem extends System {
     
     console.log('📋 升级选项:', displayOptions.map(o => o.displayName));
     
-    this.upgradePanel.show(displayOptions, (selected) => {
+    if (!this.upgradePanel) {
+      this.isUpgrading = false;
+      world.resume();
+      return;
+    }
+    const panel = this.upgradePanel;
+    panel.show(displayOptions, (selected) => {
       console.log('✨ 玩家选择:', selected.displayName);
       this.applyUpgradeOption(world, selected);
-      this.upgradePanel.hide();
+      panel.hide();
       this.isUpgrading = false;
       
       // 恢复游戏
@@ -197,8 +203,7 @@ export class UpgradeSystem extends System {
     }, {
       debug: debugMode,
       onCancel: () => {
-        console.log('❌ 调试升级面板取消');
-        this.upgradePanel.hide();
+        panel.hide();
         this.isUpgrading = false;
         world.resume();
       }
@@ -208,7 +213,7 @@ export class UpgradeSystem extends System {
   /**
    * 应用选中的升级到玩家（按级别增量添加效果）
    */
-  private applyUpgradeOption(world: World, option: UpgradeOption): void {
+  applyUpgradeOption(world: World, option: UpgradeOption): void {
     // 找到玩家
     const players = world.entities.filter(e => {
       const tag = e.getComponent<Tag>('Tag');
@@ -230,7 +235,6 @@ export class UpgradeSystem extends System {
     // 添加该级的增量效果到修改器
     for (const effect of option.effects) {
       addModifier(statMod, effect.stat, effect.operation, effect.value);
-      console.log(`  ➕ 添加效果: ${effect.stat} ${effect.operation} ${effect.value}`);
     }
     
     // 等级进度 +1
@@ -245,8 +249,6 @@ export class UpgradeSystem extends System {
       effects: option.effects,
     });
     
-    console.log(`✅ 升级应用: ${option.displayName}`);
-    console.log(`📊 当前修改器数量: ${statMod.modifiers.length}，${option.id} 等级 ${prevLevel} → ${prevLevel + 1}`);
     
     this.handleSpecialUpgrade(world, player, option, progress);
   }

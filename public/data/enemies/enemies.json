@@ -5,7 +5,7 @@
       "id": "hex_basic",
       "name": "六边环",
       "hp": 60,
-      "speed": 40,
+      "speed": 55,
       "damage": 8,
       "size": 20.8,
       "color": 47359,
@@ -16,13 +16,18 @@
         "type": "explosion",
         "particleCount": 15
       },
-      "tags": ["geometric", "basic", "slow"]
+      "tags": [
+        "geometric",
+        "basic",
+        "slow"
+      ],
+      "score": 20
     },
     {
       "id": "hex_shooter",
       "name": "六边射手",
       "hp": 80,
-      "speed": 35,
+      "speed": 45,
       "damage": 8,
       "size": 20.8,
       "color": 47359,
@@ -35,7 +40,12 @@
         "type": "explosion",
         "particleCount": 15
       },
-      "tags": ["geometric", "shooter", "slow"]
+      "tags": [
+        "geometric",
+        "shooter",
+        "slow"
+      ],
+      "score": 30
     },
     {
       "id": "arrow_fast",
@@ -52,7 +62,12 @@
         "type": "explosion_small",
         "particleCount": 10
       },
-      "tags": ["geometric", "basic", "fast"]
+      "tags": [
+        "geometric",
+        "basic",
+        "fast"
+      ],
+      "score": 10
     },
     {
       "id": "triangle_sniper",
@@ -71,7 +86,12 @@
         "type": "explosion_small",
         "particleCount": 12
       },
-      "tags": ["geometric", "sniper", "fast"]
+      "tags": [
+        "geometric",
+        "sniper",
+        "fast"
+      ],
+      "score": 30
     },
     {
       "id": "triangle_loop",
@@ -86,9 +106,15 @@
       "aiType": "looping_curve",
       "aiParams": {
         "auto": {
-          "circleCenter": { "x": 360, "y": 320 },
+          "circleCenter": {
+            "x": 360,
+            "y": 320
+          },
           "radius": 150,
-          "exitPoint": { "x": 900, "y": 320 },
+          "exitPoint": {
+            "x": 900,
+            "y": 320
+          },
           "minArcDeg": 270
         }
       },
@@ -96,7 +122,12 @@
         "type": "explosion_small",
         "particleCount": 10
       },
-      "tags": ["geometric", "formation", "curve"]
+      "tags": [
+        "geometric",
+        "formation",
+        "curve"
+      ],
+      "score": 15
     },
     {
       "id": "triangle_loop_shooter",
@@ -111,15 +142,27 @@
       "aiType": "looping_curve",
       "aiParams": {
         "auto": {
-          "circleCenter": { "x": 360, "y": 320 },
+          "circleCenter": {
+            "x": 360,
+            "y": 320
+          },
           "radius": 150,
-          "exitPoint": { "x": 900, "y": 320 },
+          "exitPoint": {
+            "x": 900,
+            "y": 320
+          },
           "minArcDeg": 270
         }
       },
       "weaponId": "enemy_aimed_shot",
       "initialFireDelay": 1.2,
-      "tags": ["geometric", "formation", "curve", "shooter"]
+      "tags": [
+        "geometric",
+        "formation",
+        "curve",
+        "shooter"
+      ],
+      "score": 25
     },
     {
       "id": "diamond_tracker",
@@ -143,8 +186,41 @@
         "type": "explosion",
         "particleCount": 20
       },
-      "tags": ["geometric", "elite", "tracker"]
+      "tags": [
+        "geometric",
+        "elite",
+        "tracker"
+      ],
+      "score": 60
+    },
+    {
+      "id": "hex_warden",
+      "name": "六边守卫",
+      "hp": 900,
+      "speed": 90,
+      "damage": 25,
+      "size": 46,
+      "color": 11158783,
+      "shape": "hexagon",
+      "xpDrop": 40,
+      "score": 1000,
+      "elite": true,
+      "aiType": "hover_strafe",
+      "aiParams": {
+        "hoverY": 0.2,
+        "strafeSpeed": 110
+      },
+      "weaponId": "enemy_boss_fan",
+      "initialFireDelay": 1.8,
+      "deathEffect": {
+        "type": "explosion_large",
+        "particleCount": 40
+      },
+      "tags": [
+        "geometric",
+        "elite",
+        "boss"
+      ]
     }
   ]
 }
-

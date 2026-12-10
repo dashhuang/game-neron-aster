@@ -13,8 +13,8 @@
       "size": 26,
       "color": 47359,
       "shape": "arrow",
-      "levelUpXPBase": 10,
-      "levelUpXPScale": 1.5,
+      "levelUpXPBase": 5,
+      "levelUpXPScale": 1.28,
       "deathEffect": {
         "type": "explosion",
         "particleCount": 20
@@ -22,4 +22,3 @@
     }
   ]
 }
-

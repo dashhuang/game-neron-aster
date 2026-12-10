@@ -10,7 +10,9 @@ import { EntityType } from '../config/constants';
 export class CameraSystem extends System {
   private stage: Container;
   private shakeIntensity: number = 0;
-  private shakeDecay: number = 0.9; // 震动衰减系数
+  private shakeDecay: number = 0.88; // 震动衰减系数
+  /** 震屏强度（prefers-reduced-motion 时调小） */
+  static strength = 1;
   
   constructor(world: World, stage: Container) {
     super();
@@ -39,34 +41,26 @@ export class CameraSystem extends System {
   }
 
   private bindEvents(world: World): void {
-    // 玩家射击：极微弱震动（增加打击感）
-    world.eventBus.on(Events.SHOOT, (data) => {
-      // data.companion 表示僚机射击，弱化震动
-      const amount = data?.companion ? 0.6 : 2;
-      this.addShake(amount);
-    });
-
-    // 死亡事件：敌人中震、Boss 大震、玩家极强震
+    // 原来每发子弹都震 2 像素（每秒好几次），画面一直在抖、看不清弹幕；现在射击不震。
     world.eventBus.on(Events.DEATH, (data) => {
       const entity = data?.entity;
       if (!entity) return;
-
       const tag = entity.getComponent('Tag') as any;
       if (tag?.value === EntityType.PLAYER) {
-        this.addShake(30);
+        this.addShake(18);
         return;
       }
-
       if (tag?.value === EntityType.ENEMY) {
-        // Boss 目前同样使用 ENEMY 标签，可通过 BossData 判断
-        const isBoss = !!entity.getComponent('BossData');
-        this.addShake(isBoss ? 20 : 5);
+        const isBoss = !!entity.getComponent('BossData') || !!entity.getComponent('EnemyData')?.elite;
+        this.addShake(isBoss ? 20 : 3);
       }
     });
+    world.eventBus.on('player_hurt', () => this.addShake(10));
+    world.eventBus.on('shake', (d: any) => this.addShake(d?.amount ?? 6));
   }
 
   private addShake(amount: number): void {
-    this.shakeIntensity = Math.max(this.shakeIntensity, amount);
+    this.shakeIntensity = Math.max(this.shakeIntensity, amount * CameraSystem.strength);
   }
 }
 

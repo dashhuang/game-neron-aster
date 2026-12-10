@@ -5,9 +5,9 @@
       "id": "cannon_basic",
       "category": "player",
       "name": "基础直射炮",
-      "damage": 12,
-      "fireRate": 3.0,
-      "bulletSpeed": 900,
+      "damage": 6.5,
+      "fireRate": 7,
+      "bulletSpeed": 1000,
       "bulletLifetime": 2.0,
       "bulletSize": 7.8,
       "bulletColor": 16777215,
@@ -16,7 +16,10 @@
       "spreadCount": 1,
       "bulletType": "normal",
       "fireDirection": "up",
-      "tags": ["kinetic", "basic"]
+      "tags": [
+        "kinetic",
+        "basic"
+      ]
     },
     {
       "id": "enemy_straight_shot",
@@ -30,7 +33,10 @@
       "bulletColor": 16746564,
       "bulletType": "normal",
       "fireDirection": "down",
-      "tags": ["enemy", "basic"]
+      "tags": [
+        "enemy",
+        "basic"
+      ]
     },
     {
       "id": "enemy_aimed_shot",
@@ -50,7 +56,11 @@
         "burstInterval": 3.0,
         "burstCooldown": 8.0
       },
-      "tags": ["enemy", "aimed", "burst"]
+      "tags": [
+        "enemy",
+        "aimed",
+        "burst"
+      ]
     },
     {
       "id": "enemy_tracking_missile",
@@ -69,7 +79,11 @@
         "turnRate": 180,
         "trackingRange": 300
       },
-      "tags": ["enemy", "tracking", "dangerous"]
+      "tags": [
+        "enemy",
+        "tracking",
+        "dangerous"
+      ]
     },
     {
       "id": "enemy_spread_shot",
@@ -85,7 +99,10 @@
       "fireDirection": "player",
       "spreadCount": 3,
       "spreadAngle": 30,
-      "tags": ["enemy", "spread"]
+      "tags": [
+        "enemy",
+        "spread"
+      ]
     },
     {
       "id": "enemy_burst_shot",
@@ -105,8 +122,37 @@
         "burstInterval": 1.0,
         "burstCooldown": 3.0
       },
-      "tags": ["enemy", "burst", "rhythm"]
+      "tags": [
+        "enemy",
+        "burst",
+        "rhythm"
+      ]
+    },
+    {
+      "id": "enemy_boss_fan",
+      "category": "enemy",
+      "name": "首领扇形弹",
+      "damage": 12,
+      "fireRate": 1.0,
+      "bulletSpeed": 240,
+      "bulletLifetime": 6.0,
+      "bulletSize": 7,
+      "bulletColor": 16729258,
+      "bulletType": "normal",
+      "fireDirection": "player",
+      "spreadCount": 5,
+      "spreadAngle": 64,
+      "burstFire": {
+        "enabled": true,
+        "shotsPerBurst": 3,
+        "burstInterval": 0.4,
+        "burstCooldown": 1.8
+      },
+      "tags": [
+        "enemy",
+        "spread",
+        "boss"
+      ]
     }
   ]
 }
-

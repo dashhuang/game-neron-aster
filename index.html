@@ -2,47 +2,173 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0a0a15" />
     <title>霓虹战机 - Neon Aster</title>
-    <!-- 像素风格字体 -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="preload" href="./images/title.webp" as="image" />
     <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-      
-      body {
-        overflow: hidden;
-        background: #000;
-        touch-action: none;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
-      
-      #app {
-        width: 100vw;
-        height: 100vh;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        background: #000;
-      }
-      
-      canvas {
-        display: block;
-        image-rendering: -webkit-optimize-contrast;
-        image-rendering: crisp-edges;
+      /* 触屏防选中 / 长按菜单 / 拖拽（信息流里外壳也会注入一份；单独打开时靠这里） */
+      *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+      html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+      html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+      /* 底色：铺满整个视口的深空渐变（画布是透明的，星空和网格画在上面） */
+      body{color:#eaf6ff;font-family:ui-rounded,"SF Pro Rounded","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+        background:#0a0a15 radial-gradient(120% 70% at 50% 108%,#3a1250 0%,#1a0f3a 38%,#0d0d22 68%,#07070f 100%) fixed}
+      :root{--st:0px;--sb:0px;--sr:0px;--cyan:#00b8ff;--pink:#ff0088;--purple:#aa44ff;--gold:#ffdd44;--green:#00ff88}
+      #app{position:fixed;inset:0}
+      #app canvas{position:absolute;left:0;top:0;display:block;touch-action:none}
+      /* 主区域（玩法区）= 安全区；验收脚本用 data-feed-anchor 检查它 */
+      #anchor{position:fixed;left:0;top:var(--st);right:var(--sr);bottom:var(--sb);pointer-events:none;transition:right .18s ease}
+
+      #hud{position:fixed;left:12px;right:calc(var(--sr) + 12px);top:calc(var(--st) + 6px);pointer-events:none;transition:right .18s ease;
+        text-shadow:0 0 8px rgba(0,184,255,.55),0 1px 2px rgba(0,0,0,.8)}
+      #hud .row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+      #score{display:block;font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.5px;color:#fff;transform-origin:left center}
+      #score.bump{animation:bump .18s ease-out}
+      @keyframes bump{0%{transform:scale(1.14)}100%{transform:scale(1)}}
+      #combo{display:block;height:16px;margin-top:3px;font-size:13px;font-weight:800;color:var(--gold);opacity:0;transition:opacity .15s;text-shadow:0 0 8px rgba(255,221,68,.7),0 1px 2px #000}
+      #combo.on{opacity:1}
+      #hud .side{text-align:right;font-size:13px;font-weight:700;line-height:1.35}
+      #wave{display:block;color:#bfe9ff}
+      #wave.boss{color:#ff6fb7;text-shadow:0 0 8px rgba(255,0,136,.8)}
+      #best{display:block;color:rgba(234,246,255,.6);font-weight:600;font-size:12px}
+      .bars{display:flex;gap:10px;align-items:center;margin-top:6px}
+      .bar{position:relative;height:8px;border-radius:5px;background:rgba(255,255,255,.1);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+      .bar i{position:absolute;inset:0;transform-origin:left center;border-radius:5px;transition:transform .2s ease}
+      #hpBox{flex:1.25;display:flex;align-items:center;gap:6px}
+      #hpBox .bar{flex:1}
+      #hpFill{background:linear-gradient(90deg,#00ff88,#00ddff);box-shadow:0 0 10px rgba(0,255,136,.7)}
+      #hpBox.low #hpFill{background:linear-gradient(90deg,#ff2266,#ff8844);box-shadow:0 0 10px rgba(255,0,100,.8);animation:low .5s steps(2) infinite}
+      @keyframes low{50%{opacity:.45}}
+      #hpText{min-width:26px;font-size:12px;font-weight:800;color:#9fffd2;font-variant-numeric:tabular-nums}
+      #hpBox .heart{font-size:12px;color:var(--green)}
+      #xpBox{flex:1;display:flex;align-items:center;gap:6px}
+      #xpBox .bar{flex:1;height:6px}
+      #xpFill{background:linear-gradient(90deg,#ffdd44,#ff8844);box-shadow:0 0 8px rgba(255,221,68,.7)}
+      #lv{font-size:12px;font-weight:800;color:var(--gold);min-width:32px;text-align:right}
+      #bossbar{margin-top:8px}
+      #bossbar[hidden]{display:none}
+      #bossName{display:block;font-size:12px;font-weight:800;color:#ff8fcf;margin-bottom:3px;letter-spacing:1px}
+      #bossbar .bar{height:7px}
+      #bossFill{background:linear-gradient(90deg,#aa44ff,#ff0088);box-shadow:0 0 10px rgba(255,0,136,.8)}
+
+      #banner{position:fixed;left:0;right:var(--sr);top:34%;text-align:center;pointer-events:none;opacity:0;transform:scale(.86);transition:opacity .22s,transform .22s cubic-bezier(.2,1.4,.4,1)}
+      #banner.on{opacity:1;transform:scale(1)}
+      #banner b{display:block;font-size:34px;font-weight:900;letter-spacing:3px;color:#fff;text-shadow:0 0 14px var(--cyan),0 0 30px rgba(0,184,255,.6)}
+      #banner span{display:block;margin-top:6px;font-size:14px;font-weight:700;color:#bfe9ff;text-shadow:0 1px 3px #000}
+      #banner.boss b{color:#ffd0ea;text-shadow:0 0 14px var(--pink),0 0 34px rgba(255,0,136,.7)}
+      #banner.combo b{font-size:28px;color:#fff6c8;text-shadow:0 0 14px var(--gold),0 0 30px rgba(255,136,68,.7)}
+      #banner.lv b{color:#fff6c8;text-shadow:0 0 14px var(--gold)}
+
+      #vignette{position:fixed;inset:0;pointer-events:none;opacity:0}
+      #vignette.on{animation:hurt .38s ease-out}
+      #vignette.lvl{animation:lvl .5s ease-out}
+      @keyframes hurt{0%{opacity:1;box-shadow:inset 0 0 90px 24px rgba(255,0,80,.75)}100%{opacity:0;box-shadow:inset 0 0 90px 24px rgba(255,0,80,.75)}}
+      @keyframes lvl{0%{opacity:1;background:rgba(255,221,68,.18);box-shadow:inset 0 0 120px 30px rgba(255,221,68,.5)}100%{opacity:0;background:rgba(255,221,68,0)}}
+
+      /* 升级卡：放在安全区里，竖着排三张大卡，好点 */
+      #cards{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(5,5,16,.72);display:flex;flex-direction:column;justify-content:center;
+        padding:calc(var(--st) + 12px) calc(var(--sr) + 16px) calc(var(--sb) + 12px) 16px;transition:padding .18s ease;animation:fade .15s ease-out}
+      #cards[hidden],#over[hidden],#title[hidden]{display:none}
+      @keyframes fade{from{opacity:0}}
+      #cardTitle{text-align:center;font-size:17px;font-weight:900;color:#fff6c8;letter-spacing:1px;margin-bottom:14px;text-shadow:0 0 12px rgba(255,221,68,.8)}
+      #cardList{display:flex;flex-direction:column;gap:12px;max-width:420px;width:100%;margin:0 auto}
+      .card{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:80px;padding:12px 14px;border-radius:14px;cursor:pointer;
+        background:linear-gradient(135deg,rgba(0,184,255,.14),rgba(10,10,30,.9));border:1.5px solid rgba(0,184,255,.75);color:#eaf6ff;font:inherit;text-align:left;
+        box-shadow:0 0 18px rgba(0,184,255,.3),inset 0 0 18px rgba(0,184,255,.12);animation:cardIn .26s cubic-bezier(.2,1.3,.4,1) both;transition:transform .1s}
+      .card:active{transform:scale(.97)}
+      .card.rare{border-color:rgba(170,68,255,.9);background:linear-gradient(135deg,rgba(170,68,255,.2),rgba(10,10,30,.9));box-shadow:0 0 20px rgba(170,68,255,.4),inset 0 0 18px rgba(170,68,255,.15)}
+      .card.epic{border-color:rgba(255,221,68,.95);background:linear-gradient(135deg,rgba(255,221,68,.2),rgba(30,16,10,.9));box-shadow:0 0 24px rgba(255,221,68,.45),inset 0 0 18px rgba(255,221,68,.15)}
+      .card.picked{animation:picked .3s ease-out forwards}
+      @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.96)}}
+      @keyframes picked{0%{transform:scale(1)}40%{transform:scale(1.05);filter:brightness(1.6)}100%{transform:scale(1);filter:brightness(1.2)}}
+      .card i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;font-style:normal;font-size:22px;font-weight:900;color:#fff;
+        background:rgba(0,184,255,.2);box-shadow:0 0 12px rgba(0,184,255,.5);text-shadow:0 0 8px var(--cyan)}
+      .card.rare i{background:rgba(170,68,255,.25);box-shadow:0 0 12px rgba(170,68,255,.6);text-shadow:0 0 8px var(--purple)}
+      .card.epic i{background:rgba(255,221,68,.22);box-shadow:0 0 12px rgba(255,221,68,.6);text-shadow:0 0 8px var(--gold)}
+      .card div{flex:1;min-width:0}
+      .card b{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800}
+      .card em{font-style:normal;font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.14);color:#bfe9ff}
+      .card span{display:block;margin-top:3px;font-size:13px;color:rgba(234,246,255,.8)}
+      .card u{display:flex;gap:4px;margin-top:6px;text-decoration:none}
+      .card s{display:block;width:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);text-decoration:none}
+      .card s.on{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+      .card.rare s.on{background:#c98bff;box-shadow:0 0 6px var(--purple)}
+      .card.epic s.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+      .card small{position:absolute;right:10px;top:8px;font-size:10px;font-weight:700;color:rgba(234,246,255,.5)}
+
+      /* 结算 */
+      #over{position:fixed;inset:0;background:rgba(5,5,16,.74);display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:calc(var(--st) + 12px) calc(var(--sr) + 18px) calc(var(--sb) + 12px) 18px;animation:fade .25s ease-out;transition:padding .18s ease}
+      #over h2{font-size:15px;font-weight:800;letter-spacing:4px;color:#ff8fcf;text-shadow:0 0 10px var(--pink)}
+      #overScore{margin-top:6px;font-size:54px;font-weight:900;line-height:1.05;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 18px var(--cyan),0 0 40px rgba(0,184,255,.5)}
+      #overBest{margin-top:4px;font-size:14px;font-weight:700;color:rgba(234,246,255,.7)}
+      #overBest.new{color:var(--gold);font-size:17px;text-shadow:0 0 10px var(--gold);animation:bump .5s ease-out 2}
+      #overStats{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:18px 0 20px;width:100%;max-width:300px}
+      #overStats div{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:4px}
+      #overStats span{color:rgba(234,246,255,.6)}
+      #again{font:inherit;font-size:19px;font-weight:900;letter-spacing:2px;color:#fff;padding:14px 46px;border-radius:30px;border:1.5px solid rgba(255,255,255,.7);cursor:pointer;
+        background:linear-gradient(90deg,#00b8ff,#ff0088);box-shadow:0 0 22px rgba(0,184,255,.6),0 0 30px rgba(255,0,136,.4);transition:transform .1s}
+      #again:active,#again.press{transform:scale(.95)}
+      #overHint{margin-top:14px;font-size:12px;color:rgba(234,246,255,.55)}
+
+      /* 标题（单独打开时） */
+      #title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,5,16,.55);cursor:pointer;padding:20px}
+      #title img{width:min(78vw,52vh,420px);height:auto;mix-blend-mode:screen;animation:breathe 2.4s ease-in-out infinite;pointer-events:none}
+      @keyframes breathe{50%{transform:scale(1.03)}}
+      #title p{margin-top:6px;font-size:15px;color:#bfe9ff;text-align:center;line-height:1.7}
+      #title .go{margin-top:22px;font-size:19px;font-weight:900;letter-spacing:2px;padding:13px 44px;border-radius:30px;border:1.5px solid rgba(255,255,255,.7);
+        background:linear-gradient(90deg,#00b8ff,#ff0088);box-shadow:0 0 22px rgba(0,184,255,.6);animation:breathe 1.6s ease-in-out infinite}
+      #titleBest{margin-top:12px;font-size:13px;color:var(--gold)}
+
+      /* AI 的白色手指圆点 */
+      .ghost{position:fixed;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:rgba(255,255,255,.92);
+        box-shadow:0 2px 10px rgba(0,0,0,.4),0 0 0 3px rgba(255,255,255,.18);pointer-events:none;opacity:0;transition:opacity .2s;z-index:20;will-change:transform}
+      .ghost.on{opacity:.88}
+      .ghost.press{opacity:.95}
+      .ghost.press::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+      #fps{position:fixed;left:4px;bottom:4px;font:11px monospace;color:#0f8;pointer-events:none;z-index:30}
+
+      @media (prefers-reduced-motion: reduce){
+        #score.bump,#title img,#title .go,.card{animation:none!important}
+        #banner{transition:opacity .2s}
       }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="anchor" data-feed-anchor></div>
+    <div id="hud">
+      <div class="row">
+        <div><b id="score">0</b><span id="combo"></span></div>
+        <div class="side"><span id="wave">第 1 波</span><span id="best">最高 0</span></div>
+      </div>
+      <div class="bars">
+        <div id="hpBox"><span class="heart">♥</span><div class="bar"><i id="hpFill"></i></div><span id="hpText">100</span></div>
+        <div id="xpBox"><div class="bar"><i id="xpFill" style="transform:scaleX(0)"></i></div><span id="lv">Lv.1</span></div>
+      </div>
+      <div id="bossbar" hidden><span id="bossName"></span><div class="bar"><i id="bossFill"></i></div></div>
+    </div>
+    <div id="banner"></div>
+    <div id="vignette"></div>
+    <div id="cards" hidden><div id="cardTitle"></div><div id="cardList"></div></div>
+    <div id="over" hidden>
+      <h2>战机坠毁</h2>
+      <div id="overScore">0</div>
+      <div id="overBest"></div>
+      <div id="overStats"></div>
+      <button id="again" type="button">再来一局</button>
+      <div id="overHint"></div>
+    </div>
+    <div id="title" hidden>
+      <img src="./images/title.webp" alt="霓虹战机 Neon Aster" />
+      <p>按住屏幕拖动战机 · 自动射击<br />打爆敌机，吃星星升级</p>
+      <div class="go">开始</div>
+      <div id="titleBest"></div>
+    </div>
+    <div class="ghost" id="ghost"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
-
