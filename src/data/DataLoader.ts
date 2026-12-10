@@ -57,7 +57,7 @@ export class DataLoader {
    * 加载敌人配置
    */
   private async loadEnemies(): Promise<void> {
-    const response = await fetch('/data/enemies/enemies.json');
+    const response = await fetch('./data/enemies/enemies.json');
     if (!response.ok) {
       throw new Error(`加载敌人配置失败: ${response.statusText}`);
     }
@@ -73,7 +73,7 @@ export class DataLoader {
    * 加载武器配置
    */
   private async loadWeapons(): Promise<void> {
-    const response = await fetch('/data/weapons/weapons.json');
+    const response = await fetch('./data/weapons/weapons.json');
     if (!response.ok) {
       throw new Error(`加载武器配置失败: ${response.statusText}`);
     }
@@ -89,7 +89,7 @@ export class DataLoader {
    * 加载玩家配置
    */
   private async loadPlayers(): Promise<void> {
-    const response = await fetch('/data/players/players.json');
+    const response = await fetch('./data/players/players.json');
     if (!response.ok) {
       throw new Error(`加载玩家配置失败: ${response.statusText}`);
     }
@@ -147,7 +147,7 @@ export class DataLoader {
    * 加载升级配置
    */
   private async loadUpgrades(): Promise<void> {
-    const response = await fetch('/data/upgrades/upgrades.json');
+    const response = await fetch('./data/upgrades/upgrades.json');
     if (!response.ok) {
       throw new Error(`加载升级配置失败: ${response.statusText}`);
     }
@@ -191,7 +191,7 @@ export class DataLoader {
    * 加载关卡配置
    */
   private async loadLevels(): Promise<void> {
-    const response = await fetch('/data/levels/levels.json');
+    const response = await fetch('./data/levels/levels.json');
     if (!response.ok) {
       throw new Error(`加载关卡配置失败: ${response.statusText}`);
     }
@@ -221,7 +221,7 @@ export class DataLoader {
    * 加载 Boss 配置
    */
   private async loadBosses(): Promise<void> {
-    const response = await fetch('/data/bosses/bosses.json');
+    const response = await fetch('./data/bosses/bosses.json');
     if (!response.ok) {
       throw new Error(`加载 Boss 配置失败: ${response.statusText}`);
     }

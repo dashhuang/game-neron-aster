@@ -36,26 +36,23 @@ export function createEnemyFromConfig(
   // 根据形状类型创建图形
   let sprite: Container;
   
-  switch (config.shape) {
-    case 'hexagon':
-      sprite = NeonRenderer.createHexEnemy(config.size, config.color);
-      break;
+  if (config.elite) {
+    sprite = NeonRenderer.createWardenEnemy(config.size, config.color);
+  } else switch (config.shape) {
     case 'triangle':
       sprite = NeonRenderer.createArrowEnemy(config.size, config.color);
       break;
     case 'diamond':
-      // TODO: 实现菱形渲染
-      sprite = NeonRenderer.createHexEnemy(config.size, config.color);
+      sprite = NeonRenderer.createDiamondEnemy(config.size, config.color);
       break;
     case 'star':
-      // TODO: 实现星形渲染
-      sprite = NeonRenderer.createHexEnemy(config.size, config.color);
+      sprite = NeonRenderer.createStarEnemy(config.size, config.color);
       break;
+    case 'hexagon':
     default:
       sprite = NeonRenderer.createHexEnemy(config.size, config.color);
   }
   
-  // 记录敌人颜色（用于受击闪烁）
   ENEMY_COLORS.set(entity.id, config.color);
   
   stage.addChild(sprite);

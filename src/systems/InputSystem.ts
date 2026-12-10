@@ -1,150 +1,205 @@
 /**
  * InputSystem - 输入系统
- * 处理键盘和触摸输入，更新玩家速度
- * 移动端：飞机追随手指位置（手指上方偏移）
+ * 键盘、触屏 / 鼠标拖动、AI 驾驶，统一成「飞机要去的目标点」
+ *
+ * 触屏改成相对拖动：手指在屏幕任意位置按下拖动，飞机跟着手指的位移走（1.35 倍），
+ * 手指不会挡住飞机，也不会一按下飞机就瞬移到手指上方。
+ * （原来是「绝对跟随」：飞机以固定 280 速度追向手指上方 104 像素，手感拖沓，拖到屏幕底边时飞机上不去。）
  */
 
 import { System, World } from '../core/ECS';
 import { Velocity } from '../components/Velocity';
 import { Transform } from '../components/Transform';
 import { Tag } from '../components/Tag';
-import { GAME_CONFIG, SCALE_FACTOR } from '../config/constants';
+import { VIEW, playRect } from '../config/constants';
 import { PlayerStats } from '../components/PlayerStats';
 import { LevelManager } from '../managers/LevelManager';
 
+const DRAG_GAIN = 1.35;          // 手指位移 → 飞机位移
+const KEY_SPEED = 430;           // 键盘移动速度（世界单位/秒）
+const FOLLOW = 22;               // 追目标的灵敏度（越大越跟手）
+const MAX_SPEED_TOUCH = 2400;    // 跟手时的速度上限
+const MAX_SPEED_AI = 760;        // AI 驾驶的速度上限（像人，不瞬移）
+
+export type InputSource = 'human' | 'ai';
+
 export class InputSystem extends System {
   private keys: Set<string> = new Set();
-  private touchActive: boolean = false;
-  private touchPosition: { x: number, y: number } | null = null;
-  
+  private pointerId: number | null = null;
+  private last: { x: number; y: number } | null = null;
+  private target: { x: number; y: number } | null = null;
+  private pendingDelta = { x: 0, y: 0 };
+  private element: HTMLElement | null = null;
+
+  /** 谁在开：human = 键盘 / 触屏，ai = 自动驾驶 */
+  source: InputSource = 'human';
+  /** 人类输入是否生效（看 AI 玩时为 false） */
+  humanEnabled = true;
+  /** AI 给的目标点（世界坐标） */
+  aiTarget: { x: number; y: number } | null = null;
+  /** 有人类操作时回调（信息流里用来发 activity、接手等） */
+  onHumanInput?: (kind: 'down' | 'move' | 'key') => void;
+  /** 当前是否有手指 / 鼠标按着 */
+  get dragging(): boolean {
+    return this.pointerId !== null;
+  }
+
   constructor() {
     super();
+    this.updateWhenPaused = true;
     this.setupKeyboard();
-    this.setupTouch();
   }
-  
+
+  /** 把指针事件绑到画布上（只有画布上的按下才算操控，按钮、卡片不算） */
+  attach(el: HTMLElement): void {
+    this.element = el;
+    el.addEventListener('pointerdown', (e) => {
+      if (!this.humanEnabled) return;
+      if (this.pointerId !== null && this.pointerId !== e.pointerId) return;
+      this.pointerId = e.pointerId;
+      this.last = { x: e.clientX, y: e.clientY };
+      try { el.setPointerCapture(e.pointerId); } catch (_) { /* 有些环境不支持 */ }
+      this.onHumanInput?.('down');
+      e.preventDefault();
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.pointerId || !this.last) return;
+      // 合并同一帧的多次 move（高刷屏 / coalesced events）
+      this.pendingDelta.x += e.clientX - this.last.x;
+      this.pendingDelta.y += e.clientY - this.last.y;
+      this.last = { x: e.clientX, y: e.clientY };
+      this.onHumanInput?.('move');
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== this.pointerId) return;
+      this.pointerId = null;
+      this.last = null;
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+
+  /** 放下手指（接手 / 交还时调用） */
+  releasePointer(): void {
+    if (this.pointerId !== null && this.element) {
+      try { this.element.releasePointerCapture(this.pointerId); } catch (_) { /* ignore */ }
+    }
+    this.pointerId = null;
+    this.last = null;
+    this.pendingDelta = { x: 0, y: 0 };
+  }
+
   private setupKeyboard(): void {
     window.addEventListener('keydown', (e) => {
-      this.keys.add(e.key.toLowerCase());
+      const k = e.key.toLowerCase();
+      if (['a', 'd', 'w', 's', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown'].includes(k)) {
+        if (!this.humanEnabled) return;
+        this.keys.add(k);
+        this.onHumanInput?.('key');
+      }
     });
-    
     window.addEventListener('keyup', (e) => {
       this.keys.delete(e.key.toLowerCase());
     });
+    window.addEventListener('blur', () => this.keys.clear());
   }
-  
-  private setupTouch(): void {
-    const handleTouchStart = (e: TouchEvent) => {
-      e.preventDefault();
-      if (e.touches.length > 0) {
-        this.touchActive = true;
-        const touch = e.touches[0];
-        this.touchPosition = { x: touch.clientX, y: touch.clientY };
-      }
-    };
-    
-    const handleTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-      if (e.touches.length > 0) {
-        this.touchActive = true;
-        const touch = e.touches[0];
-        this.touchPosition = { x: touch.clientX, y: touch.clientY };
-      }
-    };
-    
-    const handleTouchEnd = () => {
-      this.touchActive = false;
-      this.touchPosition = null;
-    };
-    
-    window.addEventListener('touchstart', handleTouchStart, { passive: false });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd);
-    window.addEventListener('touchcancel', handleTouchEnd);
+
+  /** 新开一局：目标点放到飞机当前位置 */
+  reset(x: number, y: number): void {
+    this.target = { x, y };
+    this.pendingDelta = { x: 0, y: 0 };
+    this.aiTarget = null;
   }
-  
-  update(world: World, _delta: number): void {
-    // 在飞离阶段禁用玩家输入
-    if (LevelManager.isVictoryExit()) {
+
+  /** 安全区变了：把目标点也夹回玩法区 */
+  clampTarget(): void {
+    if (this.target) this.target = this.clamp(this.target.x, this.target.y);
+  }
+
+  private clamp(x: number, y: number): { x: number; y: number } {
+    const pr = playRect();
+    const m = 18;
+    return {
+      x: Math.max(pr.left + m, Math.min(pr.right - m, x)),
+      y: Math.max(pr.top + 40, Math.min(pr.bottom - 46, y)),
+    };
+  }
+
+  update(world: World, delta: number): void {
+    if (LevelManager.isVictoryExit()) return;
+
+    let player = undefined as any;
+    for (const e of world.entities) {
+      if (!e.active) continue;
+      const tag = e.getComponent<Tag>('Tag');
+      if (tag && tag.value === 'player') { player = e; break; }
+    }
+    if (!player) return;
+    const velocity = player.getComponent('Velocity') as Velocity | undefined;
+    const transform = player.getComponent('Transform') as Transform | undefined;
+    if (!velocity || !transform) return;
+
+    if (world.paused) {
+      // 暂停（选升级）时丢掉拖动的累积量，免得恢复时飞机一下窜出去
+      this.pendingDelta = { x: 0, y: 0 };
+      velocity.vx = 0;
+      velocity.vy = 0;
       return;
     }
-    
-    // 找到玩家实体
-    const players = this.query(world, 'Tag', 'Velocity', 'Transform').filter(e => {
-      const tag = e.getComponent<Tag>('Tag');
-      return tag && tag.value === 'player';
-    });
-    
-    if (players.length === 0) return;
-    
-    const player = players[0];
-    const velocity = player.getComponent<Velocity>('Velocity')!;
-    const transform = player.getComponent<Transform>('Transform')!;
-    
-    // 获取输入向量
-    let vx = 0;
-    let vy = 0;
-    
-    // 键盘输入（PC）
-    if (this.keys.has('a') || this.keys.has('arrowleft')) vx -= 1;
-    if (this.keys.has('d') || this.keys.has('arrowright')) vx += 1;
-    if (this.keys.has('w') || this.keys.has('arrowup')) vy -= 1;
-    if (this.keys.has('s') || this.keys.has('arrowdown')) vy += 1;
-    
-    // 触摸输入（移动端）- 绝对跟随模式
-    if (this.touchActive && this.touchPosition) {
-      // 获取 canvas 元素和缩放比例
-      const canvas = document.querySelector('canvas');
-      if (canvas) {
-        const rect = canvas.getBoundingClientRect();
-        
-        // 将屏幕坐标转换为游戏坐标
-        const canvasX = ((this.touchPosition.x - rect.left) / rect.width) * canvas.width / window.devicePixelRatio;
-        const canvasY = ((this.touchPosition.y - rect.top) / rect.height) * canvas.height / window.devicePixelRatio;
-        
-        // 计算目标位置（手指上方偏移，避免遮挡）
-        const offsetY = -80 * SCALE_FACTOR; // 飞机在手指上方 80 像素
-        const targetX = canvasX;
-        const targetY = canvasY + offsetY;
-        
-        // 计算飞机到目标的方向和距离
-        const dx = targetX - transform.x;
-        const dy = targetY - transform.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        
-        // 如果距离很近，停止移动
-        if (distance > 5) {
-          // 归一化方向
-          vx = dx / distance;
-          vy = dy / distance;
-        } else {
-          // 已到达目标，停止
-          vx = 0;
-          vy = 0;
-        }
+
+    if (!this.target) this.target = { x: transform.x, y: transform.y };
+    const stats = player.getComponent('PlayerStats') as PlayerStats | undefined;
+    const speedMul = stats ? stats.moveSpeedMultiplier || 1 : 1;
+    let maxSpeed = MAX_SPEED_TOUCH;
+
+    if (this.source === 'ai') {
+      if (this.aiTarget) this.target = this.clamp(this.aiTarget.x, this.aiTarget.y);
+      maxSpeed = MAX_SPEED_AI * speedMul;
+      this.pendingDelta = { x: 0, y: 0 };
+    } else {
+      // 触屏 / 鼠标：相对位移
+      if (this.pendingDelta.x || this.pendingDelta.y) {
+        const s = VIEW.scale || 1;
+        this.target = this.clamp(
+          this.target.x + (this.pendingDelta.x / s) * DRAG_GAIN,
+          this.target.y + (this.pendingDelta.y / s) * DRAG_GAIN
+        );
+        this.pendingDelta = { x: 0, y: 0 };
+      }
+      // 键盘
+      let kx = 0, ky = 0;
+      if (this.keys.has('a') || this.keys.has('arrowleft')) kx -= 1;
+      if (this.keys.has('d') || this.keys.has('arrowright')) kx += 1;
+      if (this.keys.has('w') || this.keys.has('arrowup')) ky -= 1;
+      if (this.keys.has('s') || this.keys.has('arrowdown')) ky += 1;
+      if (kx || ky) {
+        const m = Math.hypot(kx, ky);
+        const sp = KEY_SPEED * speedMul;
+        this.target = this.clamp(transform.x + (kx / m) * sp * 0.12, transform.y + (ky / m) * sp * 0.12);
+        maxSpeed = sp;
       }
     }
-    
-    // 归一化向量（键盘输入需要）
-    const magnitude = Math.sqrt(vx * vx + vy * vy);
-    if (magnitude > 1) {
-      vx /= magnitude;
-      vy /= magnitude;
+
+    // 追目标：指数逼近 + 速度上限
+    let vx = (this.target.x - transform.x) * FOLLOW;
+    let vy = (this.target.y - transform.y) * FOLLOW;
+    const sp = Math.hypot(vx, vy);
+    if (sp > maxSpeed) {
+      vx = (vx / sp) * maxSpeed;
+      vy = (vy / sp) * maxSpeed;
     }
-    
-    // 应用速度（含升级后的移动速度倍率）
-    const playerStats = player.getComponent<PlayerStats>('PlayerStats');
-    const speedMul = playerStats ? playerStats.moveSpeedMultiplier || 1 : 1;
-    velocity.vx = vx * GAME_CONFIG.PLAYER_SPEED * speedMul;
-    velocity.vy = vy * GAME_CONFIG.PLAYER_SPEED * speedMul;
+    // 防止一帧冲过头
+    const dt = Math.max(delta, 1e-4);
+    const dx = this.target.x - transform.x, dy = this.target.y - transform.y;
+    if (Math.abs(vx * dt) > Math.abs(dx)) vx = dx / dt;
+    if (Math.abs(vy * dt) > Math.abs(dy)) vy = dy / dt;
+    velocity.vx = vx;
+    velocity.vy = vy;
   }
-  
-  // 获取触摸位置（供UI显示，已废弃虚拟摇杆）
-  getTouchPosition(): { x: number, y: number } | null {
-    if (this.touchActive && this.touchPosition) {
-      return this.touchPosition;
-    }
-    return null;
+
+  /** 飞机要去的目标点（AI 画手指用） */
+  getTarget(): { x: number; y: number } | null {
+    return this.target;
   }
 }
-

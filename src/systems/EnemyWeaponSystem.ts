@@ -81,7 +81,16 @@ export class EnemyWeaponSystem extends System {
     burstCooldownTimer: number;   // 爆发冷却计时器
   }> = new Map();
   
+  private cleanupTimer = 0;
+
   update(world: World, delta: number): void {
+    // 以前从不清理，敌人配置表会越积越多
+    this.cleanupTimer += delta;
+    if (this.cleanupTimer > 3) {
+      this.cleanupTimer = 0;
+      this.cleanupDestroyedEnemies(world);
+    }
+
     // 查询有武器的敌人
     const entities = this.query(world, 'Transform', 'Weapon', 'Tag', 'EnemyData');
     
@@ -102,7 +111,7 @@ export class EnemyWeaponSystem extends System {
         this.enemyConfigs.set(entity.id, {
           shootingCondition: enemyConfig?.shootingCondition ?? { type: 'on_screen' },
           hasStartedFiring: false,
-          initialDelay: enemyConfig?.initialFireDelay ?? WEAPON_CONFIG.DEFAULT_INITIAL_FIRE_DELAY,
+          initialDelay: enemyData.initialFireDelay ?? enemyConfig?.initialFireDelay ?? WEAPON_CONFIG.DEFAULT_INITIAL_FIRE_DELAY,
           elapsedTime: 0,
           // 爆发射击初始化
           burstShotsFired: 0,
@@ -136,6 +145,7 @@ export class EnemyWeaponSystem extends System {
       const burstConfig = weaponConfig?.burstFire;
       
       // 处理爆发射击模式
+      const fireMul = enemyData.mul?.fireRate ?? 1;
       if (burstConfig && burstConfig.enabled) {
         // 处理爆发冷却
         if (config.inBurstCooldown) {
@@ -170,11 +180,11 @@ export class EnemyWeaponSystem extends System {
           if (config.burstShotsFired >= burstConfig.shotsPerBurst) {
             // 爆发结束，进入冷却
             config.inBurstCooldown = true;
-            config.burstCooldownTimer = burstConfig.burstCooldown;
+            config.burstCooldownTimer = burstConfig.burstCooldown / fireMul;
             config.burstShotsFired = 0;
           } else {
             // 继续爆发，设置下一发的间隔
-            weapon.cooldown = burstConfig.burstInterval;
+            weapon.cooldown = burstConfig.burstInterval / fireMul;
           }
         }
       } else {

@@ -62,6 +62,7 @@ export class CollisionSystem extends System {
             projectile.hitSet.add(enemy.id);
           }
           const damage = projectile ? projectile.damage : 12;
+          world.eventBus.emit('bullet_hit', { x: bulletTransform.x, y: bulletTransform.y - enemyCollider.radius * 0.5, enemyId: enemy.id });
           
           // 碰撞发生
           world.eventBus.emit(Events.DAMAGE, {
@@ -242,12 +243,20 @@ export class CollisionSystem extends System {
         if (distance < minDistance) {
           // 获取敌人伤害值（从配置读取）
           let enemyDamage = 8; // 默认值
+          let elite = false;
           const enemyData = enemy.getComponent('EnemyData') as EnemyData | undefined;
           if (enemyData) {
             const config = gameData.getEnemy(enemyData.configId);
             if (config) {
-              enemyDamage = config.damage;
+              enemyDamage = config.damage * (enemyData.mul?.damage ?? 1);
+              elite = !!config.elite;
             }
+          }
+          
+          // 精英 / 首领：撞上只伤玩家，自己不死（以前会被 99999 伤害秒掉）
+          if (elite) {
+            world.eventBus.emit(Events.DAMAGE, { targetId: player.id, sourceId: enemy.id, damage: enemyDamage });
+            continue;
           }
           
           // 玩家受伤

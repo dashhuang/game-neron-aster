@@ -44,6 +44,12 @@ export interface EnemyConfig {
     particleCount?: number;      // 粒子数量（覆盖预设）
   };
   
+  // 击杀得分（可选，默认 xpDrop × 10）
+  score?: number;
+
+  // 精英 / 首领：撞到玩家不会同归于尽，掉落拆成多颗经验，有血条
+  elite?: boolean;
+
   // 可选标签（用于分类、克制等）
   tags?: string[];               // 如 ["geometric", "basic", "fast"]
 }

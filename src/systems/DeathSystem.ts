@@ -54,8 +54,19 @@ export class DeathSystem extends System {
             }
           }
           
-          // 在敌人位置生成经验碎片
-          createXPShardEntity(world, this.stage, transform.x, transform.y, xpAmount);
+          // 在敌人位置生成经验碎片；经验多的（精英 / 首领）拆成一把向外散开的碎片
+          if (xpAmount > 8) {
+            const n = Math.min(14, Math.ceil(xpAmount / 4));
+            const each = Math.ceil(xpAmount / n);
+            for (let i = 0; i < n; i++) {
+              const shard = createXPShardEntity(world, this.stage, transform.x, transform.y, each);
+              const v = shard.getComponent('Velocity') as any;
+              const a = (i / n) * Math.PI * 2;
+              if (v) { v.vx = Math.cos(a) * 160; v.vy = Math.sin(a) * 160 + 40; }
+            }
+          } else {
+            createXPShardEntity(world, this.stage, transform.x, transform.y, xpAmount);
+          }
           
           // 生成爆炸粒子效果（从敌人配置读取）
           const enemyColor = ENEMY_COLORS.get(entity.id) || 0xffffff;
@@ -83,8 +94,8 @@ export class DeathSystem extends System {
         
         // 移除显示对象
         const render = entity.getComponent('Render');
-        if (render && render.sprite) {
-          this.stage.removeChild(render.sprite);
+        if (render && render.sprite && render.sprite.parent) {
+          render.sprite.parent.removeChild(render.sprite);
         }
         
         ENEMY_COLORS.delete(entity.id);

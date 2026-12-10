@@ -56,7 +56,7 @@ export class MenuScreen {
     
     // 加载并显示标题图片
     try {
-      const titleTexture = await Assets.load('/images/title.png');
+      const titleTexture = await Assets.load('./images/title.webp');
       this.titleSprite = new Sprite(titleTexture);
       this.titleSprite.anchor.set(0.5);
       this.titleSprite.x = GAME_WIDTH / 2;

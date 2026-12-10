@@ -4,7 +4,8 @@
  */
 
 import { Entity, World } from '../core/ECS';
-import { Container, Graphics } from 'pixi.js';
+import { Container } from 'pixi.js';
+import { NeonRenderer } from '../graphics/NeonRenderer';
 import { createTransform } from '../components/Transform';
 import { createVelocity } from '../components/Velocity';
 import { createRender } from '../components/Render';
@@ -30,16 +31,7 @@ export function createEnemyBullet(
   const entity = world.createEntity();
   
   // 创建子弹图形
-  const graphics = new Graphics();
-  graphics.circle(0, 0, weaponConfig.bulletSize);
-  graphics.fill({ color: weaponConfig.bulletColor ?? 0xff0000, alpha: 1.0 });
-  
-  // 添加发光效果
-  graphics.circle(0, 0, weaponConfig.bulletSize * 1.5);
-  graphics.fill({ color: weaponConfig.bulletColor ?? 0xff0000, alpha: 0.3 });
-  
-  const sprite = new Container();
-  sprite.addChild(graphics);
+  const sprite = NeonRenderer.createEnemyBullet(weaponConfig.bulletSize, weaponConfig.bulletColor ?? 0xff0000);
   stage.addChild(sprite);
   
   // 计算发射角度（用于朝向）

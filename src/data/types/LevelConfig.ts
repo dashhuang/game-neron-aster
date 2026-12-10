@@ -43,7 +43,8 @@ export interface LevelConfig {
   difficulty: number;            // 难度等级（1-10）
   
   // 生成模式
-  spawnMode: 'wave_script' | 'algorithm' | 'boss_only';
+  spawnMode: 'wave_script' | 'algorithm' | 'boss_only' | 'endless_waves';
+  endless?: EndlessConfig;       // 无尽波次（信息流版主模式）
   waves?: WaveConfig[];          // 脚本化波次（固定时间轴）
   enemyPool?: EnemyPoolEntry[];  // 算法生成池（无尽模式）
   difficultyScale?: number;      // 难度增长倍率（无尽模式，如 1.05）
@@ -161,3 +162,39 @@ export interface LevelConfigData {
   levels: LevelConfig[];
 }
 
+
+/**
+ * 无尽波次配置（spawnMode = endless_waves）
+ * 第 1 波可以用 opening 脚本保证开场节奏，之后按 pool 加权随机出编队，
+ * 每波按 scaling 线性加难度，每 bossEvery 波出一个精英首领。
+ */
+export interface EndlessPoolEntry {
+  id: string;                    // 敌人 ID
+  weight: number;                // 权重
+  minWave?: number;              // 第几波开始出现
+  maxWave?: number;              // 第几波之后不再出现
+  formations?: string[];         // 可用编队（含 'loop'：弧线盘旋纵队）
+  countScale?: number;           // 数量系数
+  maxCount?: number;             // 单组上限
+}
+
+export interface EndlessConfig {
+  waveDuration: number;                                         // 每波秒数
+  groupInterval: { start: number; perWave: number; min: number }; // 两组敌人间隔（秒）
+  groupCount: { start: number; perWave: number; max: number };     // 每组数量
+  maxAlive: { start: number; perWave: number; max: number };       // 同屏敌人上限（压力阀，也保帧率）
+  speedBase?: number;                                           // 敌人移动速度整体倍率
+  scaling: {                                                    // 每多一波增加的比例
+    hp: number;
+    speed: number;
+    fireRate: number;
+    bulletSpeed: number;
+    damage: number;
+  };
+  scalingCap?: { speed?: number; fireRate?: number; bulletSpeed?: number; damage?: number };
+  opening?: WaveConfig[];                                       // 第 1 波脚本
+  pool: EndlessPoolEntry[];
+  bossEvery?: number;                                           // 每几波出首领
+  bossId?: string;                                              // 首领敌人 ID（enemies.json）
+  bossHpGrowth?: number;                                        // 每多一个首领血量增加比例
+}
