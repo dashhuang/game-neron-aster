@@ -105,6 +105,8 @@ export class GameEngine {
   private run = {
     score: 0,
     personalBase: 0,
+    personalBank: 0,
+    humanSeg: false,
     kills: 0,
     combo: 0,
     comboTimer: 0,
@@ -121,6 +123,7 @@ export class GameEngine {
   private runIndex = 0;
   private aiTimer = 0;
   private overTimer = 0;
+  private cardPicked = false;
   private ready = false;
   private lastPush = 0;
   private lastSent = '';
@@ -129,6 +132,9 @@ export class GameEngine {
   private nowMs = 0;
   private bank = 0;
   private fpsAcc = { t: 0, n: 0 };
+  /** 画布分辨率：渲染跟不上（软件渲染、弱机）时自动降，保证心跳和操作不被卡住 */
+  private res = Math.min(window.devicePixelRatio || 1, 2);
+  private perf = { t: 0, n: 0 };
 
   constructor() {
     this.app = new Application();
@@ -168,7 +174,7 @@ export class GameEngine {
       height: innerHeight,
       backgroundAlpha: 0,
       antialias: false,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
+      resolution: this.res,
       autoDensity: true,
       preference: 'webgl',
       powerPreference: 'high-performance',
@@ -223,7 +229,10 @@ export class GameEngine {
     }
 
     this.app.ticker.maxFPS = 0;
-    this.app.ticker.add((ticker) => this.update(Math.min(ticker.deltaMS / 1000, 0.05)));
+    this.app.ticker.add((ticker) => {
+      this.adaptQuality(ticker.deltaMS);
+      this.update(Math.min(ticker.deltaMS / 1000, 0.05));
+    });
     if (IN_FEED && !feed.running) this.app.ticker.stop();
     document.addEventListener('visibilitychange', () => this.syncTicker());
 
@@ -246,10 +255,24 @@ export class GameEngine {
     VIEW.cssWidth = cssW;
     VIEW.cssHeight = cssH;
     setWorldSize(cssW / scale, cssH / scale);
-    this.app.renderer.resize(cssW, cssH);
+    this.app.renderer.resize(cssW, cssH, this.res);
     this.app.stage.scale.set(scale);
     this.starfield?.resize(GAME_WIDTH, GAME_HEIGHT);
     this.applySafe(feed.safe);
+  }
+
+  /** 每 1.5 秒看一次平均帧时；持续慢于 ~22 fps 就把分辨率降一档（最低 0.5） */
+  private adaptQuality(deltaMS: number): void {
+    if (deltaMS > 1000) { this.perf.t = 0; this.perf.n = 0; return; }   // 刚从暂停 / 后台回来，不算
+    this.perf.t += deltaMS;
+    this.perf.n++;
+    if (this.perf.t < 1500) return;
+    const avg = this.perf.t / this.perf.n;
+    this.perf.t = 0;
+    this.perf.n = 0;
+    if (avg <= 45 || this.res <= 0.5) return;
+    this.res = this.res > 1 ? 1 : Math.max(0.5, Math.round(this.res * 0.7 * 100) / 100);
+    this.layout();
   }
 
   private applySafe(s: Safe): void {
@@ -288,7 +311,14 @@ export class GameEngine {
     feedHooks.run = (on) => {
       if (on) sfx.ensure(); else sfx.pause();
       this.syncTicker();
-      if (!on) this.hideGhost();
+      if (!on) {
+        // 停下时 AI 的选卡 / 重开也一起停，恢复后按当前阶段重新安排
+        clearTimeout(this.aiTimer);
+        this.ghost.classList.remove('press');
+        this.hideGhost();
+      } else if (feed.mode === 'ai') {
+        this.resumeAI();
+      }
     };
     feedHooks.mode = (mode, prev) => {
       if (prev === 'human' && mode === 'ai') {
@@ -326,17 +356,33 @@ export class GameEngine {
       this.inputSystem.source = 'human';
       this.inputSystem.humanEnabled = true;
       this.hideGhost();
-      if (!this.run.humanPlayed) {
-        this.run.humanPlayed = true;
-        this.run.personalBase = this.run.score;   // 接手前 AI 拿的分不算个人成绩
+      this.run.humanPlayed = true;
+      if (!this.run.humanSeg) {
+        this.run.humanSeg = true;
+        this.run.personalBase = this.run.score;   // 每次接手重记起点：AI 拿的分不算个人成绩
       }
     } else {
+      if (this.run.humanSeg) {
+        // 交还时把这一段真人所得存进来，之后 AI 打的分不会混进个人成绩
+        this.run.personalBank += Math.max(0, this.run.score - this.run.personalBase);
+        this.run.humanSeg = false;
+      }
       this.inputSystem.source = 'ai';
       this.inputSystem.humanEnabled = false;
       this.pilot.reset();
-      if (this.phase === 'cards') this.scheduleAICardPick();
-      if (this.phase === 'over') this.scheduleAIRestart(1800);
+      this.resumeAI();
     }
+  }
+
+  /** AI 只在 mode 为 ai 且外壳让跑时操作（单独打开时没有 AI） */
+  private aiMayAct(): boolean {
+    return IN_FEED && feed.mode === 'ai' && feed.running;
+  }
+
+  private resumeAI(): void {
+    if (!this.aiMayAct()) return;
+    if (this.phase === 'cards') this.scheduleAICardPick();
+    if (this.phase === 'over' && this.hud.isOverShown()) this.scheduleAIRestart(1800);
   }
 
   private onHumanInput(_kind: string): void {
@@ -350,7 +396,8 @@ export class GameEngine {
   }
 
   private personalScore(): number {
-    return this.run.humanPlayed ? Math.max(0, this.run.score - this.run.personalBase) : 0;
+    if (!this.run.humanPlayed) return 0;
+    return this.run.personalBank + (this.run.humanSeg ? Math.max(0, this.run.score - this.run.personalBase) : 0);
   }
 
   private snapshot(): Record<string, unknown> {
@@ -426,7 +473,7 @@ export class GameEngine {
 
     const humanNow = feed.mode === 'human';
     this.run = {
-      score: 0, personalBase: 0, kills: 0, combo: 0, comboTimer: 0, maxCombo: 0, time: 0,
+      score: 0, personalBase: 0, personalBank: 0, humanSeg: humanNow, kills: 0, combo: 0, comboTimer: 0, maxCombo: 0, time: 0,
       pendingLevelUps: 0, humanPlayed: humanNow, overAt: 0, wave: 1, bossWave: false, lastComboBanner: 0,
     };
     this.runIndex++;
@@ -703,19 +750,22 @@ export class GameEngine {
       return;
     }
     this.cardOptions = options;
+    this.cardPicked = false;
     this.phase = 'cards';
     this.world.pause();
     if (this.starfield) this.starfield.speedMul = 0.25;
     this.inputSystem.releasePointer();
     this.hud.showCards(options, lv, (i) => this.pickCard(i));
     this.pushState(true);
-    if (feed.mode === 'ai' && IN_FEED) this.scheduleAICardPick();
+    if (this.aiMayAct()) this.scheduleAICardPick();
   }
 
   private pickCard(i: number): void {
-    if (this.phase !== 'cards' || !this.upgradeSystem) return;
+    if (this.phase !== 'cards' || this.cardPicked || !this.upgradeSystem) return;
     const option = this.cardOptions[i];
     if (!option) return;
+    this.cardPicked = true;   // 选了一张就锁住整排，收卡动画期间再点别的卡不生效
+    this.hud.lockCards();
     clearTimeout(this.aiTimer);
     this.upgradeSystem.applyUpgradeOption(this.world, option);
     const extra = option.extra as { heal?: number } | undefined;
@@ -746,17 +796,17 @@ export class GameEngine {
     const idx = this.pilot.chooseUpgrade(this.cardOptions, hp ? hp.current / hp.max : 1, feed.skill);
     // 先看一眼（0.7–1.2 秒），手指移到卡上，按下，松开
     this.aiTimer = window.setTimeout(() => {
-      if (feed.mode !== 'ai' || this.phase !== 'cards') return;
+      if (!this.aiMayAct() || this.phase !== 'cards') return;
       const el = this.hud.cardElements()[idx];
       if (!el) return;
       const r = el.getBoundingClientRect();
       this.moveGhost(r.left + r.width * 0.42, r.top + r.height * 0.55, true, true);
       this.aiTimer = window.setTimeout(() => {
-        if (feed.mode !== 'ai' || this.phase !== 'cards') return;
+        if (!this.aiMayAct() || this.phase !== 'cards') return;
         this.ghost.classList.add('press');
         this.aiTimer = window.setTimeout(() => {
           this.ghost.classList.remove('press');
-          if (feed.mode === 'ai' && this.phase === 'cards') el.click();
+          if (this.aiMayAct() && this.phase === 'cards') el.click();
         }, 160);
       }, 380);
     }, 700 + Math.random() * 500);
@@ -801,7 +851,7 @@ export class GameEngine {
       if (this.phase !== 'over') return;
       this.hud.showOver(stats, () => this.restartFromOver());
       this.hud.setBest(this.save.best);
-      if (feed.mode === 'ai' && IN_FEED) this.scheduleAIRestart(2400);
+      if (this.aiMayAct()) this.scheduleAIRestart(2400);
     }, 900);
   }
 
@@ -814,18 +864,19 @@ export class GameEngine {
   private scheduleAIRestart(delay: number): void {
     clearTimeout(this.aiTimer);
     this.aiTimer = window.setTimeout(() => {
-      if (feed.mode !== 'ai' || this.phase !== 'over') return;
+      if (!this.aiMayAct() || this.phase !== 'over') return;
       const btn = document.getElementById('again');
       if (!btn || btn.offsetParent === null) { this.startRun(); return; }
       const r = btn.getBoundingClientRect();
       this.moveGhost(r.left + r.width / 2, r.top + r.height / 2, true, true);
       this.aiTimer = window.setTimeout(() => {
+        if (!this.aiMayAct() || this.phase !== 'over') return;
         btn.classList.add('press');
         this.ghost.classList.add('press');
         this.aiTimer = window.setTimeout(() => {
           btn.classList.remove('press');
           this.ghost.classList.remove('press');
-          if (feed.mode === 'ai' && this.phase === 'over') this.startRun();
+          if (this.aiMayAct() && this.phase === 'over') this.startRun();
         }, 180);
       }, 420);
     }, delay);

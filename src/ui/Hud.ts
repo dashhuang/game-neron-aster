@@ -171,6 +171,7 @@ export class Hud {
   showCards(options: UpgradeOption[], level: number, onPick: (i: number) => void): HTMLElement[] {
     this.cardTitle.textContent = `升到 Lv.${level} · 选一个强化`;
     this.cardList.innerHTML = '';
+    this.cardList.classList.remove('locked');
     const els: HTMLElement[] = [];
     options.forEach((o, i) => {
       const el = document.createElement('button');
@@ -199,7 +200,7 @@ export class Hud {
       body.append(name, desc, pips);
       el.append(icon, body, rar);
       el.addEventListener('click', () => {
-        if (this.cards.hidden || el.classList.contains('picked')) return;
+        if (this.cards.hidden || this.cardList.classList.contains('locked')) return;
         el.classList.add('picked');
         onPick(i);
       });
@@ -213,6 +214,11 @@ export class Hud {
   hideCards(): void {
     this.cards.hidden = true;
     this.cardList.innerHTML = '';
+  }
+
+  /** 选中一张后整排锁住（收卡动画期间不能再选第二张） */
+  lockCards(): void {
+    this.cardList.classList.add('locked');
   }
 
   cardElements(): HTMLElement[] {
@@ -247,6 +253,10 @@ export class Hud {
     btn.onclick = () => { if (!this.over.hidden) onAgain(); };
     this.over.hidden = false;
     return btn;
+  }
+
+  isOverShown(): boolean {
+    return !this.over.hidden;
   }
 
   hideOver(): void {
